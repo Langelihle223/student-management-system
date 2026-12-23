@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management System | Ayanda Mahlambi</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+body { background:#f1f5f9; color:#1e293b; }
+header { background:#0f172a; color:white; padding:25px; text-align:center; }
+header h1 { font-size:28px; }
+header p { color:#94a3b8; margin-top:5px; }
+.container { max-width:1000px; margin:20px auto; padding:0 15px; }
+.cards { display:flex; gap:15px; flex-wrap:wrap; margin-bottom:20px; }
+.card { background:white; flex:1; min-width:200px; padding:20px; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.08); text-align:center; }
+.card h2 { font-size:32px; color:#2563eb; }
+.card p { color:#64748b; font-size:14px; }
+.box { background:white; padding:20px; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.08); margin-bottom:20px; }
+.box h3 { margin-bottom:15px; }
+.form { display:flex; gap:10px; flex-wrap:wrap; }
+.form input, .form select { flex:1; min-width:160px; padding:11px; border:1px solid #cbd5e1; border-radius:8px; }
+.btn { background:#2563eb; color:white; border:none; padding:11px 20px; border-radius:8px; cursor:pointer; font-weight:bold; }
+.btn:hover { background:#1d4ed8; }
+.search { width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:15px; }
+table { width:100%; border-collapse:collapse; }
+th { background:#0f172a; color:white; padding:12px; text-align:left; font-size:13px; }
+td { padding:12px; border-bottom:1px solid #e2e8f0; font-size:14px; }
+.delete-btn { background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; }
+footer { text-align:center; color:#94a3b8; padding:20px; font-size:13px; }
+@media(max-width:600px){ table{ font-size:12px; } th,td{ padding:8px; } }
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎓 Student Management System</h1>
+<p>Built by Ayanda Langelihle Mahlambi | ICT: Application Development</p>
+</header>
+
+<div class="container">
+
+<div class="cards">
+<div class="card"><h2 id="totalStudents">0</h2><p>Total Students</p></div>
+<div class="card"><h2 id="ictStudents">0</h2><p>ICT Students</p></div>
+<div class="card"><h2 id="year3Students">0</h2><p>Year 3 Students</p></div>
+</div>
+
+<div class="box">
+<h3>Add New Student</h3>
+<div class="form">
+<input type="text" id="name" placeholder="Full Name e.g. Thabo Mokoena">
+<input type="text" id="studentNo" placeholder="Student No e.g. STU009">
+<select id="course">
+<option>ICT: Application Development</option>
+<option>ICT: User Support</option>
+<option>Business Management</option>
+<option>HR Management</option>
+</select>
+<select id="year">
+<option>Year 1</option>
+<option>Year 2</option>
+<option>Year 3</option>
+</select>
+<button class="btn" onclick="addStudent()">+ Add Student</button>
+</div>
+</div>
+
+<div class="box">
+<h3>All Students</h3>
+<input class="search" type="text" id="search" placeholder="🔍 Search by name, number or course..." onkeyup="renderStudents()">
+<table>
+<thead><tr><th>Name</th><th>Student No</th><th>Course</th><th>Year</th><th>Action</th></tr></thead>
+<tbody id="studentTable"></tbody>
+</table>
+</div>
+
+</div>
+
+<footer>Student Management System • Demo data used for privacy • © 2026 Ayanda Mahlambi</footer>
+
+<script>
+let defaultStudents = [
+{name:"Thabo Mokoena", no:"STU001", course:"ICT: Application Development", year:"Year 2"},
+{name:"Naledi Khumalo", no:"STU002", course:"Business Management", year:"Year 1"},
+{name:"Sipho Dlamini", no:"STU003", course:"ICT: Application Development", year:"Year 3"},
+{name:"Zanele Nkosi", no:"STU004", course:"HR Management", year:"Year 2"},
+{name:"Kabelo Maseko", no:"STU005", course:"ICT: User Support", year:"Year 1"},
+{name:"Ayesha Patel", no:"STU006", course:"Business Management", year:"Year 3"},
+{name:"Lerato Mofokeng", no:"STU007", course:"ICT: Application Development", year:"Year 3"},
+{name:"Bongani Zwane", no:"STU008", course:"HR Management", year:"Year 1"}
+];
+
+let students = JSON.parse(localStorage.getItem('students')) || defaultStudents;
+
+function save(){ localStorage.setItem('students', JSON.stringify(students)); }
+
+function addStudent(){
+let name = document.getElementById('name').value.trim();
+let no = document.getElementById('studentNo').value.trim();
+let course = document.getElementById('course').value;
+let year = document.getElementById('year').value;
+if(!name || !no){ alert('Please fill in Name and Student Number'); return; }
+students.push({name, no, course, year});
+save(); renderStudents();
+document.getElementById('name').value=''; document.getElementById('studentNo').value='';
+}
+
+function deleteStudent(index){
+if(confirm('Delete this student?')){ students.splice(index,1); save(); renderStudents(); }
+}
+
+function renderStudents(){
+let search = document.getElementById('search').value.toLowerCase();
+let filtered = students.filter(s => (s.name + s.no + s.course).toLowerCase().includes(search));
+let table = document.getElementById('studentTable');
+table.innerHTML = '';
+filtered.forEach(s => {
+let realIndex = students.indexOf(s);
+table.innerHTML += `<tr><td><b>${s.name}</b></td><td>${s.no}</td><td>${s.course}</td><td>${s.year}</td><td><button class="delete-btn" onclick="deleteStudent(${realIndex})">Delete</button></td></tr>`;
+});
+document.getElementById('totalStudents').innerText = students.length;
+document.getElementById('ictStudents').innerText = students.filter(s=>s.course.includes('ICT')).length;
+document.getElementById('year3Students').innerText = students.filter(s=>s.year==='Year 3').length;
+}
+renderStudents();
+</script>
+</body>
+</html>
